@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Sentiment Analysis</title>
+</head>
+<body>
+    <form action="/perform_sentiment_analysis" method="post">
+        <label>Type your text here</label><br><br>
+        <textarea name="text"></textarea><br><br>
+        <input type="submit" value="Perform Sentiment Analysis">
+    </form>
+
+    {% if response %}
+        <p>Score: {{response.score}}</p>
+        <p>Sentiment: {{response.sentiment}}</p>
+    {% endif %}
+</body>
+</html>
