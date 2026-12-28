@@ -1,10 +1,13 @@
-from flask import Flask, render_template, request, redirect
+from flask import Flask, render_template, request, redirect, session
 from db import Database
 import api
+import os
 
 app = Flask(__name__)
 
 dbo = Database()
+
+app.config["SECRET_KEY"] = os.environ["SECRET_KEY"]
 
 @app.route('/')
 def index():
@@ -35,22 +38,31 @@ def perform_login():
     response = dbo.search(email, password)
 
     if response:
+        session['logged_in'] = 1
         return redirect('/profile')
     else:
         return render_template("login.html", message='Incorrect email/password')
 
 @app.route("/profile")
 def profile():
-    return render_template('profile.html')
+    if 'logged_in' in session:
+        return render_template('profile.html')
+    else:
+        return redirect('/')
 
 @app.route("/sentiment_analysis")
 def sentiment_analysis():
-    return render_template('sentiment_analysis.html')
+    if 'logged_in' in session:
+        return render_template('sentiment_analysis.html')
+    else:
+        return redirect('/')
 
 @app.route('/perform_sentiment_analysis', methods=['post'])
 def perform_sentiment_analysis():
-    text = request.form.get('text')
-    response = api.sentiment_analysis(text)
-    return render_template('sentiment_analysis.html', response=response)
-
+    if 'logged_in' in session:
+        text = request.form.get('text')
+        response = api.sentiment_analysis(text)
+        return render_template('sentiment_analysis.html', response=response)
+    else:
+        return redirect('/')
 app.run(debug=True)
